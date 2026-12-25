@@ -46,6 +46,36 @@ test("falls back to method_path when there is no operationId or summary", () => 
   expect([...names.values()]).toEqual(["get_pets_id"]);
 });
 
+test.each(["operationId", "summary"])(
+  "falls back to method_path when the %s has no ASCII letter or digit",
+  (field) => {
+    const routes = [
+      route({ [field]: "查询宠物", method: "get", path: "/pets/{id}" }),
+      route({ [field]: "删除宠物", method: "delete", path: "/pets/{id}" }),
+    ];
+    expect([...generateNames(routes, undefined).values()]).toEqual([
+      "get_pets_id",
+      "delete_pets_id",
+    ]);
+  },
+);
+
+test("keeps the ASCII letters and digits of a summary in another script", () => {
+  const names = generateNames(
+    [route({ path: "/users/{id}/2fa", summary: "管理员禁用用户2FA" })],
+    undefined,
+  );
+  expect([...names.values()]).toEqual(["2FA"]);
+});
+
+test("falls back from an mcpNames override in another script to the operationId", () => {
+  const names = generateNames(
+    [route({ operationId: "listPets", summary: "List pets" })],
+    { listPets: "宠物列表" },
+  );
+  expect([...names.values()]).toEqual(["listPets"]);
+});
+
 test("collisions get a numeric suffix", () => {
   const routes = [
     route({ operationId: "listPets", path: "/v1/pets" }),

@@ -158,6 +158,11 @@ test.each([
   ],
   [{ description: "  " }, "POST /widgets", "post_widgets"],
   [{ description: 42 }, "POST /widgets", "post_widgets"],
+  [
+    { operationId: "createWidget", summary: 2024 },
+    "POST /widgets",
+    "createWidget",
+  ],
   [{}, "POST /widgets", "post_widgets"],
 ] as const)(
   "advertises operation text in tools/list: %j",

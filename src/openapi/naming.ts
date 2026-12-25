@@ -30,7 +30,7 @@ export function generateNames(
   const used = new Set<string>();
 
   for (const route of routes) {
-    const base = slugify(baseNameFor(route, mcpNames));
+    const base = baseNameFor(route, mcpNames);
     const name = uniqueName(base, (candidate) => used.has(candidate));
 
     used.add(name);
@@ -77,19 +77,27 @@ export function uniqueName(
   return candidate;
 }
 
+/**
+ * A name holds only ASCII letters, digits and underscores, so slugifying a
+ * candidate in another script, such as a Chinese summary, leaves nothing to
+ * tell the operation by. Use the next one then.
+ */
 function baseNameFor(
   route: HttpRoute,
   mcpNames: Record<string, string> | undefined,
 ): string {
-  if (route.operationId) {
-    const override =
-      mcpNames && Object.hasOwn(mcpNames, route.operationId)
-        ? mcpNames[route.operationId]
-        : undefined;
-    return override ?? route.operationId.split("__")[0];
-  }
+  const { method, operationId, path, summary } = route;
+  const override =
+    operationId && mcpNames && Object.hasOwn(mcpNames, operationId)
+      ? mcpNames[operationId]
+      : undefined;
 
-  return route.summary || `${route.method}_${route.path}`;
+  return (
+    slugify(override ?? "") ||
+    slugify(operationId?.split("__")[0] ?? "") ||
+    slugify(summary ?? "") ||
+    slugify(`${method}_${path}`)
+  );
 }
 
 function slugify(value: string): string {
@@ -102,5 +110,5 @@ function slugify(value: string): string {
     // underscore the strip above already ran too early to catch.
     .replace(/_+$/, "");
 
-  return slug || "operation";
+  return slug;
 }

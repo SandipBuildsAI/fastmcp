@@ -1025,11 +1025,11 @@ export class EdgeFastMCP {
 
           return [
             {
-              _meta: tool._meta,
               annotations: tool.annotations,
               description: tool.description,
               inputSchema,
               name: tool.name,
+              ...(tool._meta && { _meta: tool._meta }),
             },
           ];
         }),

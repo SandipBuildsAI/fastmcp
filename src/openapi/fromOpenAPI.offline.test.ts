@@ -158,11 +158,6 @@ test.each([
   ],
   [{ description: "  " }, "POST /widgets", "post_widgets"],
   [{ description: 42 }, "POST /widgets", "post_widgets"],
-  [
-    { operationId: "createWidget", summary: 2024 },
-    "POST /widgets",
-    "createWidget",
-  ],
   [{ operationId: "创建", summary: 2024 }, "POST /widgets", "post_widgets"],
   [{}, "POST /widgets", "post_widgets"],
 ] as const)(

@@ -95,7 +95,8 @@ function baseNameFor(
   return (
     slugify(override ?? "") ||
     slugify(operationId?.split("__")[0] ?? "") ||
-    slugify(summary ?? "") ||
+    // Specs are bundled, not validated: YAML reads `summary: 2024` as a number.
+    slugify(typeof summary === "string" ? summary : "") ||
     slugify(`${method}_${path}`)
   );
 }

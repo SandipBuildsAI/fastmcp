@@ -857,6 +857,30 @@ describe("EdgeFastMCP", () => {
     expect(tools[1]).not.toHaveProperty("annotations");
   });
 
+  it("lists a tool's _meta, as FastMCP does", async () => {
+    const server = new EdgeFastMCP({ name: "TestServer", version: "1.0.0" });
+    const _meta = {
+      "example.com/category": "time",
+      ui: { resourceUri: "ui://clock/app.html" },
+    };
+
+    server.addTool({
+      _meta,
+      description: "Show a clock",
+      execute: async () => "It is noon",
+      name: "showClock",
+    });
+    server.addTool({
+      description: "Say hello",
+      execute: async () => "Hello",
+      name: "hello",
+    });
+
+    const { tools } = await postResult(server, "tools/list");
+    expect(tools[0]._meta).toEqual(_meta);
+    expect(tools[1]).not.toHaveProperty("_meta");
+  });
+
   it("should call a tool", async () => {
     const server = new EdgeFastMCP({
       name: "TestServer",

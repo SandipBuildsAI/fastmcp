@@ -1670,7 +1670,7 @@ async load() {
 }
 ```
 
-`load` also receives `auth` (the value returned by your `authenticate` function, if any) and a `context` object as its second and third arguments. `context` mirrors the `client`, `log`, `session`, and `sessionId` fields available to `tool.execute` (see [Session ID and Request ID Tracking](#session-id-and-request-id-tracking)); `reportProgress` and `streamContent` are not included since they are tied to a tool call's progress token:
+`load` also receives `auth` (the value returned by your `authenticate` function, if any) and a `context` object as its first and second arguments. `context` is `undefined` when [`embedded()`](#loaders-that-use-auth) is called without one. It mirrors the `client`, `log`, `session`, and `sessionId` fields available to `tool.execute` (see [Session ID and Request ID Tracking](#session-id-and-request-id-tracking)); `reportProgress` and `streamContent` are not included since they are tied to a tool call's progress token:
 
 ```ts
 server.addResource({
@@ -1678,7 +1678,9 @@ server.addResource({
   name: "Application Logs",
   mimeType: "text/plain",
   async load(auth, context) {
-    context.log.info("loading application logs", { requestedBy: auth?.userId });
+    context?.log.info("loading application logs", {
+      requestedBy: auth?.userId,
+    });
 
     return {
       text: await readLogFile(),
@@ -1731,7 +1733,7 @@ server.addResourceTemplate({
 });
 ```
 
-Like plain resources, `load` also receives `auth` and `context` as its second and third arguments (see [Resources](#resources)).
+As with plain resources, `load` also receives `auth` and `context`, here as its second and third arguments (see [Resources](#resources)).
 
 A `{name}` expression matches within one path segment, as in RFC 6570, so `file:///logs/a/b.log` does not match the template above. Use `{+name}` for a value that spans segments, e.g. `file:///{+path}`. Values arrive percent-decoded (`file:///logs/..%2Fsecret.log` gives `name: "../secret"`), so validate them before using them as paths.
 
@@ -1922,7 +1924,7 @@ server.addPrompt({
 });
 ```
 
-Like resources, `load` also receives `auth` and `context` as its second and third arguments (see [Resources](#resources)):
+As with resources, `load` also receives `auth` and `context`, here as its second and third arguments (see [Resources](#resources)):
 
 ```ts
 server.addPrompt({
@@ -1936,7 +1938,7 @@ server.addPrompt({
     },
   ],
   load: async (args, auth, context) => {
-    context.log.debug("generating git commit prompt", { user: auth?.userId });
+    context?.log.debug("generating git commit prompt", { user: auth?.userId });
 
     return `Generate a concise but descriptive commit message for these changes:\n\n${args.changes}`;
   },
@@ -2208,7 +2210,7 @@ For non-OAuth scenarios (API keys, custom tokens), use the `authenticate` option
 const server = new FastMCP({
   name: "My Server",
   version: "1.0.0",
-  authenticate: (request) => {
+  authenticate: async (request) => {
     const apiKey = request.headers["x-api-key"];
 
     if (apiKey !== "123") {
@@ -2225,7 +2227,7 @@ const server = new FastMCP({
 server.addTool({
   name: "sayHello",
   execute: async (args, { session }) => {
-    return `Hello, ${session.id}!`;
+    return `Hello, ${session?.id}!`;
   },
 });
 ```

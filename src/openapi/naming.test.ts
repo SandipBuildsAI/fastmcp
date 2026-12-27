@@ -46,6 +46,20 @@ test("falls back to method_path when there is no operationId or summary", () => 
   expect([...names.values()]).toEqual(["get_pets_id"]);
 });
 
+test.each(["operationId", "summary"])(
+  "falls back to method_path when the %s has no ASCII letter or digit",
+  (field) => {
+    const routes = [
+      route({ [field]: "查询宠物", method: "get", path: "/pets/{id}" }),
+      route({ [field]: "删除宠物", method: "delete", path: "/pets/{id}" }),
+    ];
+    expect([...generateNames(routes, undefined).values()]).toEqual([
+      "get_pets_id",
+      "delete_pets_id",
+    ]);
+  },
+);
+
 test("collisions get a numeric suffix", () => {
   const routes = [
     route({ operationId: "listPets", path: "/v1/pets" }),

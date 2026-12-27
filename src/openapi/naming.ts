@@ -15,7 +15,8 @@ const MAX_BASE_LENGTH = MAX_NAME_LENGTH - 5;
  * (`server/providers/openapi/provider.py:_generate_default_name`): prefer
  * `mcpNames[operationId]`, then `operationId` (FastAPI-style `__` suffixes
  * stripped), falling back to `summary` or `{method}_{path}`; slugified and
- * capped at 56 characters, with `_2`, `_3`, ... appended on collision.
+ * capped at 56 characters, with `_2`, `_3`, ... appended on collision. A name
+ * without an ASCII letter or digit also falls back to `{method}_{path}`.
  *
  * Uniqueness is checked against the final (post-suffix) name, not just the
  * base — otherwise a spec whose own operationIds already look auto-suffixed
@@ -30,7 +31,10 @@ export function generateNames(
   const used = new Set<string>();
 
   for (const route of routes) {
-    const base = slugify(baseNameFor(route, mcpNames));
+    // Nothing is left of a name in another script, such as a Chinese summary.
+    const base =
+      slugify(baseNameFor(route, mcpNames)) ||
+      slugify(`${route.method}_${route.path}`);
     const name = uniqueName(base, (candidate) => used.has(candidate));
 
     used.add(name);
@@ -102,5 +106,5 @@ function slugify(value: string): string {
     // underscore the strip above already ran too early to catch.
     .replace(/_+$/, "");
 
-  return slug || "operation";
+  return slug;
 }

@@ -137,6 +137,11 @@ export interface EdgeResource {
  */
 export interface EdgeTool<TParams = unknown, TOutput = never> {
   /**
+   * Metadata passed on to clients in `tools/list`, such as the `ui` entry that
+   * links an MCP App to the tool.
+   */
+  _meta?: Record<string, unknown>;
+  /**
    * Hints about the tool's behavior, advertised to clients in `tools/list`.
    */
   annotations?: ToolAnnotations;
@@ -1065,6 +1070,7 @@ export class EdgeFastMCP {
               inputSchema,
               name: tool.name,
               ...(outputSchema && { outputSchema }),
+              ...(tool._meta && { _meta: tool._meta }),
             },
           ];
         }),
